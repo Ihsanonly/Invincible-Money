@@ -1095,6 +1095,8 @@
 
     function applyModeUI() {
       const isAdmin = state.isAdmin;
+      // Ingat mode di tab ini saja, hilang saat tab ditutup
+      sessionStorage.setItem('invincible_money_admin', isAdmin ? '1' : '0');
       // Header pill
       document.getElementById('header-mode-label').textContent = isAdmin ? 'Mode Admin' : 'Mode Anggota';
       document.getElementById('header-mode-dot').className = isAdmin ? 'w-1.5 h-1.5 rounded-full bg-emerald-500' : 'w-1.5 h-1.5 rounded-full bg-slate-500';
@@ -1844,6 +1846,10 @@
         document.getElementById(id).addEventListener('input', renderTransactions);
         document.getElementById(id).addEventListener('change', renderTransactions);
       });
+
+      // Mode Admin hanya dipulihkan saat refresh; selain itu mulai sebagai Anggota
+      const isReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      state.isAdmin = isReload && sessionStorage.getItem('invincible_money_admin') === '1';
 
       applyModeUI();
       switchTab('ringkasan');
